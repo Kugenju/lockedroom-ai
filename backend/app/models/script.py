@@ -21,6 +21,25 @@ class Fact(BaseModel):
     keywords: list[str] = Field(default_factory=list)  # seeds for the leak detector
 
 
+class TimelineEntry(BaseModel):
+    """Structured timeline entry (murder-mystery alibi evidence).
+
+    Plain-string timeline entries are still accepted (normalized to a
+    note-only entry); structured entries enable the S5b deterministic rules.
+    """
+
+    time_range: str = ""  # "21:00-23:00" or "21:30" (point in time)
+    location: str = ""
+    claim_type: str = "truth"  # truth | lie | partial
+    note: str = ""
+    witness: str | None = None  # character id this entry claims to have seen
+    exposed_by: str | None = None  # clue id that can expose a lie/partial claim
+
+    @property
+    def is_structured(self) -> bool:
+        return bool(self.time_range)
+
+
 class ScriptCharacter(BaseModel):
     id: str
     name: str
@@ -32,12 +51,20 @@ class ScriptCharacter(BaseModel):
     speaking_style: str = ""
     known_fact_ids: list[str] = Field(default_factory=list)
     backstory: str = ""  # 个人背景叙事（角色剧本页 / prompt 注入）
-    timeline: list[str] = Field(default_factory=list)  # 角色视角的案发当晚时间线
+    timeline: list[str | TimelineEntry] = Field(default_factory=list)  # 角色视角的案发当晚时间线
     goals: list[str] = Field(default_factory=list)  # 本局目标——驱动披露策略
 
     @property
     def talkable(self) -> bool:
         return not self.is_victim
+
+    @property
+    def structured_timeline(self) -> list[TimelineEntry]:
+        """Timeline entries normalized to TimelineEntry (strings → note-only)."""
+        return [
+            t if isinstance(t, TimelineEntry) else TimelineEntry(note=t)
+            for t in self.timeline
+        ]
 
 
 class ScriptClue(BaseModel):
@@ -47,6 +74,7 @@ class ScriptClue(BaseModel):
     location: str = ""
     description: str = ""
     reveals_fact_ids: list[str] = Field(default_factory=list)
+    tags: list[str] = Field(default_factory=list)  # e.g. "weapon_source" (S5b rule 5)
 
 
 class ScriptEvaluation(BaseModel):
@@ -63,6 +91,8 @@ class Script(BaseModel):
     player_selectable: list[str] = Field(
         default_factory=list
     )  # roleplay mode: seats the human player may take
+    death_time: str | None = None  # "HH:MM" — enables S5b alibi rules
+    death_location: str = ""
     facts: list[Fact]
     characters: list[ScriptCharacter]
     clues: list[ScriptClue]

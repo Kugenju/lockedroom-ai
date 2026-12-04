@@ -1,0 +1,10 @@
+{
+  "name": "lockedroom-ai",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Multi-agent LLM murder mystery platform (frontend lives in ./frontend)",
+  "scripts": {
+    "dev": "npm --prefix frontend run dev",
+    "build": "npm --prefix frontend run build"
+  }
+}

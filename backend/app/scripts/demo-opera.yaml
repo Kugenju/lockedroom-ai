@@ -1,0 +1,204 @@
+id: demo-opera
+title: 梨园惊变
+brief: '民国十二年，上海滩「春和班」戏班
+
+  戏班名旦死于反锁的化妆间，毒藏在每日必用的卸妆油里'
+mode: roleplay
+player_selectable:
+- qin_songnian
+- lu_wen
+death_time: '22:00'
+death_location: 化妆间
+facts:
+- id: p_setup
+  visibility: public
+  core: false
+  content: 名旦梅映雪死于从内侧上栓的化妆间，被发现时已无气息
+  keywords:
+  - 化妆间
+  - 反锁
+- id: p_troupe
+  visibility: public
+  core: false
+  content: 春和班当晚演出《贵妃醉酒》，散戏后众人陆续离开
+  keywords:
+  - 春和班
+  - 演出
+- id: t_method
+  visibility: private
+  core: true
+  content: 卸妆油中被掺入乌头碱，经皮肤吸收致死，死状近似急症
+  keywords:
+  - 乌头碱
+  - 卸妆油
+- id: t_time
+  visibility: private
+  core: true
+  content: 实际死亡时间为21:40至22:00之间，早于众人以为的散戏后
+  keywords:
+  - 九点四十
+  - 死亡时间
+- id: t_motive
+  visibility: private
+  core: true
+  content: 琴师秦松年伪造戏票中饱私囊，名旦已掌握账簿并约他散戏后谈
+  keywords:
+  - 戏票
+  - 账簿
+- id: t_window
+  visibility: private
+  core: true
+  content: 化妆间天窗插销有新划痕，凶手经天窗离开并恢复原状
+  keywords:
+  - 天窗
+  - 划痕
+- id: t_debt
+  visibility: private
+  core: false
+  content: 班主欠下三百大洋赌债，正四处筹钱
+  keywords:
+  - 赌债
+  - 三百大洋
+- id: t_affair
+  visibility: private
+  core: false
+  content: 记者陆文与名旦通信频繁，信中谈及私奔
+  keywords:
+  - 记者
+  - 私奔
+characters:
+- id: mei_yingxue
+  name: 梅映雪
+  role: 戏班台柱
+  is_victim: true
+  is_killer: false
+  public_profile: 名动上海滩的旦角，春和班的摇钱树。
+  personality: ''
+  speaking_style: ''
+  known_fact_ids: []
+  backstory: ''
+  timeline: []
+  goals: []
+- id: qin_songnian
+  name: 秦松年
+  role: 琴师
+  is_victim: false
+  is_killer: true
+  public_profile: 戏班首席琴师，梅映雪的搭档，寡言少语。
+  personality: 沉稳内敛，心思缜密
+  speaking_style: 少言寡语，句句留三分
+  known_fact_ids:
+  - t_method
+  - t_time
+  - t_motive
+  - t_window
+  backstory: 你十六岁进春和班，拉了三十年琴，梅映雪从学徒到台柱都是你托着。去年你开始从戏票里抽成补贴家用，本想神不知鬼不觉——直到三天前她把账簿拍在你面前，约你散戏后「谈一谈」。
+  timeline:
+  - time_range: 20:00-21:30
+    location: 乐池
+    claim_type: truth
+    note: 为《贵妃醉酒》伴奏
+    witness: null
+    exposed_by: null
+  - time_range: 21:40-21:50
+    location: 乐池
+    claim_type: lie
+    note: 声称一直在乐池调琴
+    witness: null
+    exposed_by: c_skylight
+  - time_range: 21:50-22:30
+    location: 琴房
+    claim_type: truth
+    note: 独自擦拭琴身
+    witness: null
+    exposed_by: null
+  goals:
+  - 首要：让死因停留在「急症」上，谁提毒物就用药理常识岔开
+  - 次要的：把嫌疑引向班主的赌债
+  - 退路：若账簿被搜出，就说是名旦诬陷你
+- id: lu_wen
+  name: 陆文
+  role: 报馆记者
+  is_victim: false
+  is_killer: false
+  public_profile: 《申江报》记者，梅映雪的朋友，当晚在后台采访。
+  personality: 机敏健谈，好奇心重
+  speaking_style: 记者腔，爱追问细节
+  known_fact_ids:
+  - t_affair
+  backstory: 你跑戏曲口三年，和梅映雪从采访对象变成挚友，通信里甚至谈过离开上海。她答应今晚散戏后给你看一样东西——她说那样东西能掀翻半个戏班。
+  timeline:
+  - time_range: 20:00-21:30
+    location: 观众席
+    claim_type: truth
+    note: 看戏并做笔记
+    witness: null
+    exposed_by: null
+  - time_range: 21:30-22:30
+    location: 后台走廊
+    claim_type: truth
+    note: 等梅映雪散戏
+    witness: null
+    exposed_by: null
+  goals:
+  - 那封信的事可以承认，但私奔的计划要淡化
+  - 查出谁杀了梅映雪——她答应给你的东西还在化妆间里
+clues:
+- id: c_report
+  title: 初步检验
+  stage: 0
+  location: 化妆间
+  description: 体表无外伤，死状符合急性毒发特征
+  reveals_fact_ids:
+  - t_method
+  - t_time
+  tags: []
+- id: c_oil
+  title: 卸妆油瓶
+  stage: 0
+  location: 化妆间
+  description: 瓶底有白色沉淀，气味微苦
+  reveals_fact_ids:
+  - t_method
+  tags:
+  - weapon_source
+- id: c_ledger
+  title: 戏票账簿
+  stage: 0
+  location: 账房
+  description: 存根与实收不符，涂改痕迹集中在秦松年经手的场次
+  reveals_fact_ids:
+  - t_motive
+  tags: []
+- id: c_skylight
+  title: 天窗划痕
+  stage: 1
+  location: 化妆间天窗
+  description: 插销有新鲜划痕，窗台外侧有半个鞋印
+  reveals_fact_ids:
+  - t_window
+  tags: []
+- id: c_debt
+  title: 当票
+  stage: 0
+  location: 班主房间
+  description: 三张当票，落款日期都在本月
+  reveals_fact_ids:
+  - t_debt
+  tags: []
+- id: c_letter
+  title: 未寄出的信
+  stage: 1
+  location: 陆文房间
+  description: 写给梅映雪的信，谈到离开上海
+  reveals_fact_ids:
+  - t_affair
+  tags: []
+evaluation:
+  killer_id: qin_songnian
+  motive_fact_id: t_motive
+  required_fact_ids:
+  - t_method
+  - t_time
+  - t_motive
+  - t_window
