@@ -12,6 +12,12 @@ def create_chat_model(settings: Settings | None = None, model: str | None = None
         from app.core.llm.fake import FakeLLM
 
         return FakeLLM("（这是本地假模型回复，用于无 API 环境的开发调试。）")
+    if s.inference_service == "demo":
+        # fully offline mode: scripted stage responses for the script generator,
+        # generic replies elsewhere — lets anyone try the whole app without a key
+        from app.core.scriptgen.demo import make_demo_llm
+
+        return make_demo_llm()
     if s.inference_service == "ollama":
         base_url = s.ollama_url.rstrip("/") + "/v1"
         api_key = "ollama"  # Ollama ignores the key but the SDK requires one

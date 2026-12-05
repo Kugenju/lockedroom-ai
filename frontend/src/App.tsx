@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import type { GameInfo } from './api'
+import { api, type GameInfo } from './api'
+import GenerateView from './components/GenerateView'
 import Lobby from './components/Lobby'
 import GameView from './components/GameView'
 import ReplayView from './components/ReplayView'
@@ -8,6 +9,7 @@ type View =
   | { name: 'lobby' }
   | { name: 'game'; game: GameInfo }
   | { name: 'replay'; gameId: string; title: string }
+  | { name: 'generate' }
 
 export default function App() {
   const [view, setView] = useState<View>({ name: 'lobby' })
@@ -22,6 +24,18 @@ export default function App() {
     )
   }
 
+  if (view.name === 'generate') {
+    return (
+      <GenerateView
+        onExit={() => setView({ name: 'lobby' })}
+        onPlay={async (scriptId) => {
+          const game = await api.createGame(scriptId)
+          setView({ name: 'game', game })
+        }}
+      />
+    )
+  }
+
   return (
     <div className="app">
       <header className="app-header">
@@ -31,7 +45,10 @@ export default function App() {
         <p className="tagline">多智能体剧本杀 · 每个角色都被锁进自己的信息密室</p>
       </header>
       {view.name === 'lobby' && (
-        <Lobby onStart={(game) => setView({ name: 'game', game })} />
+        <Lobby
+          onStart={(game) => setView({ name: 'game', game })}
+          onGenerate={() => setView({ name: 'generate' })}
+        />
       )}
       {view.name === 'replay' && (
         <ReplayView

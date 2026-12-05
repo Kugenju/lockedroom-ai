@@ -27,10 +27,15 @@ def create_app(llm: BaseChatModel | None = None) -> FastAPI:
         enable_judge=llm_injected is None,
         event_store=None if llm_injected else SqlAlchemyEventStore(),
     )
+    from app.api.scriptgen_jobs import ScriptGenJobStore
+
+    app.state.scriptgen_jobs = ScriptGenJobStore(llm)
 
     from app.api.routes_game import router as game_router
+    from app.api.routes_scriptgen import router as scriptgen_router
 
     app.include_router(game_router)
+    app.include_router(scriptgen_router)
     _mount_frontend(app)
     return app
 

@@ -252,3 +252,89 @@ export async function* streamDiscussionSpeak(
     }
   }
 }
+
+// --- script generation wizard ---
+
+export interface ScriptGenStart {
+  job_id: string
+  script_id: string
+}
+
+export interface CriticReport {
+  solvability: number
+  motive_strength: number
+  red_herring_balance: number
+  goal_coherence: number
+  overall: number
+  issues: string[]
+  verdict: string
+}
+
+export interface PlaytestResult {
+  solved: boolean
+  clues_found: number
+  required_clues_found: number
+  questions_asked: number
+  turns_used: number
+  difficulty: string
+  trace: string[]
+}
+
+export interface ScriptGenResult {
+  script: {
+    id: string
+    title: string
+    characters: number
+    facts: number
+    clues: number
+    killer_id: string
+    player_selectable: string[]
+  }
+  repair_rounds: number
+  critic: CriticReport | null
+  playtest: PlaytestResult | null
+  warnings: string[]
+}
+
+export interface ScriptGenStatus {
+  job_id: string
+  script_id: string
+  status: 'running' | 'done' | 'failed'
+  progress: string[]
+  error: string | null
+  result: ScriptGenResult | Record<string, never>
+}
+
+export const scriptgen = {
+  start: (body: {
+    theme: string
+    players: number
+    mode: string
+    difficulty: string
+    duration_hint?: string
+    title_hint?: string
+  }) =>
+    req<ScriptGenStart>('/scriptgen', { method: 'POST', body: JSON.stringify(body) }),
+  status: (jobId: string) => req<ScriptGenStatus>(`/scriptgen/${jobId}`),
+}
+
+export function streamGeneration(
+  jobId: string,
+  onProgress: (line: string) => void,
+  onDone: (status: string, error: string | null, result: ScriptGenResult | null) => void,
+): () => void {
+  const es = new EventSource(`/api/scriptgen/${jobId}/stream`)
+  es.addEventListener('progress', (e) => {
+    onProgress(JSON.parse((e as MessageEvent).data).line)
+  })
+  es.addEventListener('done', (e) => {
+    const data = JSON.parse((e as MessageEvent).data)
+    onDone(data.status, data.error, data.result && data.result.script ? data.result : null)
+    es.close()
+  })
+  es.onerror = () => {
+    onDone('failed', '进度流连接中断', null)
+    es.close()
+  }
+  return () => es.close()
+}

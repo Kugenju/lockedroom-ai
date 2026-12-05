@@ -9,7 +9,7 @@ interface SeatInfo {
   personality: string
 }
 
-export default function Lobby({ onStart }: { onStart: (game: GameInfo) => void }) {
+export default function Lobby({ onStart, onGenerate }: { onStart: (game: GameInfo) => void; onGenerate: () => void }) {
   const [details, setDetails] = useState<ScriptDetail[]>([])
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -53,6 +53,10 @@ export default function Lobby({ onStart }: { onStart: (game: GameInfo) => void }
       {error && <p className="error">{error}</p>}
       {!pending && (
         <div className="script-list">
+          <button className="script-card gen-card" disabled={busy} onClick={onGenerate}>
+            <span className="script-name">✦ AI 剧本工坊</span>
+            <span className="script-cta">生成新剧本 →</span>
+          </button>
           {details.map((s) => (
             <button key={s.id} className="script-card" disabled={busy} onClick={() => clickScript(s)}>
               <span className="script-name">{s.title}</span>

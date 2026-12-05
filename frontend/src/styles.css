@@ -52,6 +52,30 @@ input, textarea {
 .script-card { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; font-size: 16px; text-align: left; }
 .script-name { font-weight: 600; }
 .script-cta { color: var(--accent); }
+.gen-card { border-style: dashed; border-color: var(--accent); }
+.gen-card .script-name { color: var(--accent); }
+
+.generate { max-width: 760px; margin: 0 auto; }
+.gen-form label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 14px; color: var(--dim); }
+.gen-form input, .gen-form select, .gen-form textarea { width: 100%; }
+.gen-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.gen-log {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; max-height: 50vh; overflow-y: auto; font-size: 13px; line-height: 1.9;
+}
+.gen-log p { margin: 0; }
+.critic-card, .playtest-card {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: 10px;
+  padding: 14px 16px; margin-top: 14px;
+}
+.critic-card h4, .playtest-card h4 { margin: 0 0 10px; }
+.critic-row { display: flex; align-items: center; gap: 10px; margin: 6px 0; font-size: 13px; }
+.critic-name { width: 90px; color: var(--dim); }
+.critic-issues { margin: 8px 0 0; padding-left: 18px; font-size: 13px; line-height: 1.8; }
+.gen-warnings { margin-top: 12px; }
+.playtest-card details { margin-top: 8px; font-size: 13px; }
+.playtest-card summary { cursor: pointer; color: var(--dim); }
+.playtest-card ul { margin: 8px 0 0; padding-left: 18px; line-height: 1.8; }
 
 /* ---------- game shell ---------- */
 .game-shell { display: flex; flex-direction: column; height: 100vh; }
