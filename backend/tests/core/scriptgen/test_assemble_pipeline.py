@@ -110,7 +110,14 @@ async def test_pipeline_repair_loop_recovers():
             return json.dumps(SUSPECT, ensure_ascii=False)
         if "线索设计师" in sys:
             return json.dumps(CLUES, ensure_ascii=False)
-        return "{}"
+        if "质检编辑" in sys:
+            return json.dumps({
+                "solvability": 8, "motive_strength": 7, "red_herring_balance": 7,
+                "goal_coherence": 8, "overall": 7.6, "issues": [], "verdict": "pass",
+            }, ensure_ascii=False)
+        if "推理玩家" in sys:
+            return json.dumps({"action": "accuse", "suspect_id": "qin_shi", "motive_fact_id": "t_motive"}, ensure_ascii=False)
+        return "（角色回复）"
 
     pipeline = ScriptGenPipeline(FakeLLM(router))
     result = await pipeline.run(GenInput(theme="民国戏班", players=2), "broken-case")

@@ -88,6 +88,15 @@ def main() -> None:
     print(f"   凶手：{s.evaluation.killer_id}（{'含凶手位可选' if s.player_selectable else '侦探模式'}）")
     if result.repair_rounds:
         print(f"   硬门修复轮次：{result.repair_rounds}")
+    if result.critic:
+        c = result.critic
+        print(f"   质检：{c.overall} 分（{c.verdict}）")
+    if result.playtest:
+        p = result.playtest
+        mark = "[OK]" if p.solved else "[X]"
+        print(f"   试玩：{mark} {'收敛' if p.solved else '未收敛'}（{p.turns_used} 轮，难度 {p.difficulty}）")
+    for w in result.warnings:
+        print(f"   [!] {w}")
     print(f"\n游玩：启动后端后在大厅选择《{s.title}》")
     print(f"校验：python -c \"from app.core.scripts.loader import load_script; load_script('{script_id}')\"")
 

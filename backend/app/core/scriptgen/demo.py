@@ -143,6 +143,21 @@ def make_demo_llm() -> FakeLLM:
             return json.dumps(SUSPECT, ensure_ascii=False)
         if "线索设计师" in sys:
             return json.dumps(CLUES, ensure_ascii=False)
-        return "{}"
+        if "质检编辑" in sys:
+            return json.dumps({
+                "solvability": 8, "motive_strength": 7, "red_herring_balance": 7,
+                "goal_coherence": 8, "overall": 7.6, "issues": [], "verdict": "pass",
+            }, ensure_ascii=False)
+        if "推理玩家" in sys:
+            if not hasattr(make_demo_llm, "_q"):
+                make_demo_llm._q = [
+                    {"action": "search", "location": "化妆间"},
+                    {"action": "search", "location": "账房"},
+                    {"action": "accuse", "suspect_id": "qin_songnian", "motive_fact_id": "t_motive"},
+                ]
+            q = make_demo_llm._q
+            action = q.pop(0) if q else {"action": "accuse", "suspect_id": "qin_songnian", "motive_fact_id": None}
+            return json.dumps(action, ensure_ascii=False)
+        return "（角色回复）"
 
     return FakeLLM(router)

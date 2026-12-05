@@ -225,24 +225,19 @@ def list_locations(game_id: str, store: GameStore = Depends(get_store)) -> dict:
 def search_clues(
     game_id: str, req: SearchRequest, store: GameStore = Depends(get_store)
 ) -> SearchResponse:
+    from app.api.store import search_clues as do_search
+
     record = _get_record(store, game_id)
-    session = record.session
-    matches = [c for c in session.script.clues if c.location.startswith(req.location)]
+    matches = [c for c in record.session.script.clues if c.location.startswith(req.location)]
     if not matches:
         raise HTTPException(status_code=404, detail=f"no searchable location matches {req.location!r}")
-    unlocked = []
-    for clue in matches:
-        if session.unlock_clue(clue.id, clue.title) is not None:
-            unlocked.append(clue)
     # public knowledge: every agent sees the unlocked clues and stops
     # treating the revealed facts as out-of-scope secrets
-    for clue in unlocked:
-        for agent in record.agents.values():
-            agent.note_public_clue(clue.title, clue.description, clue.reveals_fact_ids)
+    unlocked = do_search(record, req.location)
     return SearchResponse(
         location=req.location,
         unlocked=[_clue_summary(c) for c in unlocked],
-        total_unlocked=len(session.unlocked_clue_ids),
+        total_unlocked=len(record.session.unlocked_clue_ids),
     )
 
 

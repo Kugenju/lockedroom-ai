@@ -6,14 +6,15 @@
 
 每个 AI 角色是独立 Agent，拥有按剧本编译的信息作用域；泄露检测在回复到达玩家之前拦截；整局游戏以事件流持久化，支撑回放、推理链提取与量化评估。
 
-## 当前进度（W9a ✅ 多 Agent 剧本生成流水线）
+## 当前进度（W9 ✅ 多 Agent 剧本生成流水线）
 
 - **六阶段流水线**（`core/scriptgen/`，复用 LLM 抽象/FakeLLM/引擎基建）：
   S1 概念策划 → S2 事实网络 → S3 角色团（每席一次调用）→ S4 线索布局 →
-  S5 组装+Pydantic 硬门 → **S5b 时间线/不在场证明校验** → 落盘 `scripts/`
+  S5 组装+Pydantic 硬门 → **S5b 时间线/不在场证明校验** → **S6a 质检评分** → **S6b 引擎试玩** → 落盘 `scripts/`
 - **S5b 确定性规则**（零 LLM 成本）：死亡时刻覆盖 / 目击者同地点有界区间 / 凶手无死亡时刻不在场证明 / 谎言必须可戳穿 / 凶器溯源唯一——timeline 从叙事升级为可机检证据链（schema 向后兼容）
-- **修复循环**：schema/时间线校验失败 → 错误路由回 LLM 修复师，≤3 轮，修不好硬失败（绝不写非法剧本）
-- **CLI**：`python scripts/gen_script.py --theme "民国戏班" --players 5`；`--demo` 离线演示模式无需 API key 即可看全流程产出合法剧本
+- **双质量门**：硬门（schema+时间线，修复循环 ≤3 轮，修不好硬失败）+ 软门（Critic 四维评分，revise 触发一次定向修订）
+- **引擎级试玩**（差异化杀手锏）：solver agent 在真实 GameSession 上 auto-play——搜证、走完整 InfoGuard 管线问询、指认，产出收敛性/线索充分度/难度评级；未收敛自动附警告
+- **CLI**：`python scripts/gen_script.py --theme "民国戏班" --players 5`；`--demo` 离线演示模式无需 API key 即可看全流程（含质检报告与试玩结果）产出合法剧本
 - **角色剧本系统**（W8）：schema backstory/timeline/goals；三剧 14 角色扩写；goals 驱动披露
 - **分层记忆**（W6，调研 Generative Agents / MemGPT sleep-time / Mem0 / MARBO 后定案）：
   - 工作记忆：最近 10 轮原文常驻 prompt
